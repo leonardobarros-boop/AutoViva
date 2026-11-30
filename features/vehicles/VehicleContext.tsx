@@ -48,8 +48,5 @@ export function VehicleProvider({ children }: PropsWithChildren) {
 
 export function useVehicles() {
   const value = useContext(VehicleContext);
-  if (!value) {
-    throw new Error('Contexto em falta. Certifique-se de envolver com VehicleProvider.');
-  }
   return value;
 }
