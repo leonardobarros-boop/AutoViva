@@ -37,16 +37,10 @@ export function VehicleProvider({ children }: PropsWithChildren) {
     setVehicles((list) => list.filter((v) => v.id !== id));
   };
 
-  const value: VehicleContextValue = {
-    vehicles,
-    getVehicle,
-    addVehicle,
-    updateVehicle,
-    deleteVehicle,
-  };
-
   return (
-    <VehicleContext.Provider value={value}>
+    <VehicleContext.Provider
+      value={{ vehicles, getVehicle, addVehicle, updateVehicle, deleteVehicle }}
+    >
       {children}
     </VehicleContext.Provider>
   );

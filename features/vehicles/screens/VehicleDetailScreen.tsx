@@ -2,6 +2,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { RootStackParamList } from '../../../navigation/types';
 import { colors, spacing, typography } from '../../../theme';
+import { formatMileage, formatPrice } from '../../../utils/format';
 import { useVehicles } from '../VehicleContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'VehicleDetail'>;
@@ -44,20 +45,11 @@ export function VehicleDetailScreen({ navigation, route }: Props) {
 
       <Text style={styles.brand}>{vehicle.brand}</Text>
       <Text style={styles.model}>{vehicle.model}</Text>
-      <Text style={styles.price}>
-        {vehicle.price.toLocaleString('pt-PT', {
-          style: 'currency',
-          currency: 'EUR',
-          maximumFractionDigits: 0,
-        })}
-      </Text>
+      <Text style={styles.price}>{formatPrice(vehicle.price)}</Text>
 
       <View style={styles.details}>
         <Detail label="Ano" value={String(vehicle.year)} />
-        <Detail
-          label="Quilómetros"
-          value={`${vehicle.mileage.toLocaleString('pt-PT')} km`}
-        />
+        <Detail label="Quilómetros" value={formatMileage(vehicle.mileage)} />
         <Detail label="Combustível" value={vehicle.fuel} />
       </View>
 

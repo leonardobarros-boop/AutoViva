@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Vehicle } from '../features/vehicles/types';
 import { colors, spacing, typography } from '../theme';
+import { formatMileage, formatPrice } from '../utils/format';
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -22,17 +23,11 @@ export function VehicleCard({ vehicle, onPress }: VehicleCardProps) {
           {vehicle.brand} {vehicle.model}
         </Text>
         <Text style={styles.meta}>
-          {vehicle.year} · {vehicle.mileage.toLocaleString('pt-PT')} km · {vehicle.fuel}
+          {vehicle.year} · {formatMileage(vehicle.mileage)} · {vehicle.fuel}
         </Text>
       </View>
 
-      <Text style={styles.price}>
-        {vehicle.price.toLocaleString('pt-PT', {
-          style: 'currency',
-          currency: 'EUR',
-          maximumFractionDigits: 0,
-        })}
-      </Text>
+      <Text style={styles.price}>{formatPrice(vehicle.price)}</Text>
     </Pressable>
   );
 }

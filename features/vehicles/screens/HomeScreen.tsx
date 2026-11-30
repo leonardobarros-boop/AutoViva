@@ -3,36 +3,18 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { RootStackParamList } from '../../../navigation/types';
 import { colors, spacing, typography } from '../../../theme';
 import { useVehicles } from '../VehicleContext';
-import { useAuth } from '../../auth/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export function HomeScreen({ navigation }: Props) {
   const { vehicles } = useVehicles();
-  const { user } = useAuth();
-
   const highlighted = vehicles.filter((v) => v.featured).length;
 
   return (
     <View style={styles.container}>
-      {/* Barra superior com logo e autenticação/perfil */}
+      {/* Barra superior com logo */}
       <View style={styles.topbar}>
         <Text style={styles.logo}>AUTOVIVA</Text>
-        {user ? (
-          <Pressable
-            style={styles.avatar}
-            onPress={() => navigation.navigate('Profile')}
-          >
-            <Text style={styles.avatarText}>{user.email[0].toUpperCase()}</Text>
-          </Pressable>
-        ) : (
-          <Pressable
-            style={styles.loginButton}
-            onPress={() => navigation.navigate('Login')}
-          >
-            <Text style={styles.loginText}>Entrar</Text>
-          </Pressable>
-        )}
       </View>
 
       {/* Cartão principal / Apresentação do stand */}
@@ -86,32 +68,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.bold,
     letterSpacing: 1.4,
     fontSize: 15,
-  },
-  loginButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-  },
-  loginText: {
-    color: colors.primary,
-    fontFamily: typography.bold,
-    fontSize: 14,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    color: colors.surface,
-    fontFamily: typography.bold,
-    fontSize: 17,
   },
   hero: {
     backgroundColor: colors.dark,
