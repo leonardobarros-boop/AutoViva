@@ -27,9 +27,13 @@ export function VehicleFormScreen({ navigation, route }: Props) {
   const headerHeight = useHeaderHeight();
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const fieldPositions = useRef<Partial<Record<FieldKey, number>>>({});
+  const fieldPositions = useRef<
+    Partial<Record<FieldKey, { y: number; height: number }>>
+  >({});
   const focusedField = useRef<FieldKey | null>(null);
   const keyboardVisible = useRef(false);
+  const viewportHeight = useRef(0);
+  const scrollY = useRef(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const [brand, setBrand] = useState(existing?.brand ?? '');
@@ -46,13 +50,23 @@ export function VehicleFormScreen({ navigation, route }: Props) {
       return;
     }
 
-    const y = fieldPositions.current[key];
-    if (y == null) {
+    const position = fieldPositions.current[key];
+    const viewport = viewportHeight.current;
+    if (!position || viewport <= 0) {
+      return;
+    }
+
+    const gap = spacing.sm;
+    const fieldBottom = position.y + position.height;
+
+    // Só desliza se o campo estiver tapado pelo teclado, deixando-o
+    // logo acima do topo do teclado.
+    if (fieldBottom <= scrollY.current + viewport - gap) {
       return;
     }
 
     scrollRef.current?.scrollTo({
-      y: Math.max(0, y - spacing.sm),
+      y: Math.max(0, fieldBottom - viewport + gap),
       animated: true,
     });
   }, []);
@@ -98,7 +112,8 @@ export function VehicleFormScreen({ navigation, route }: Props) {
   };
 
   const handleFieldLayout = (key: FieldKey) => (event: LayoutChangeEvent) => {
-    fieldPositions.current[key] = event.nativeEvent.layout.y;
+    const { y, height } = event.nativeEvent.layout;
+    fieldPositions.current[key] = { y, height };
   };
 
   useLayoutEffect(() => {
@@ -161,14 +176,16 @@ export function VehicleFormScreen({ navigation, route }: Props) {
     >
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[
-          styles.container,
-          Platform.OS === 'android' && keyboardHeight > 0
-            ? { paddingBottom: spacing.xl + keyboardHeight }
-            : undefined,
-        ]}
+        contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          scrollY.current = event.nativeEvent.contentOffset.y;
+        }}
+        onLayout={(event) => {
+          viewportHeight.current = event.nativeEvent.layout.height;
+        }}
       >
         <Text style={styles.help}>
           Preencha os dados da viatura. Marca, modelo, ano e preço são obrigatórios.
