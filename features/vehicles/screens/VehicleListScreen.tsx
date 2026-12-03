@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SearchBar } from '../../../components/SearchBar';
 import { VehicleCard } from '../../../components/VehicleCard';
@@ -13,12 +13,10 @@ export function VehicleListScreen({ navigation }: Props) {
   const { vehicles } = useVehicles();
   const [query, setQuery] = useState('');
 
-  const results = useMemo(() => {
-    const cleanQuery = query.trim().toLowerCase();
-    return vehicles.filter((v) =>
-      `${v.brand} ${v.model}`.toLowerCase().includes(cleanQuery)
-    );
-  }, [vehicles, query]);
+  const cleanQuery = query.trim().toLowerCase();
+  const results = vehicles.filter((v) =>
+    `${v.brand} ${v.model}`.toLowerCase().includes(cleanQuery)
+  );
 
   useEffect(() => {
     navigation.setOptions({

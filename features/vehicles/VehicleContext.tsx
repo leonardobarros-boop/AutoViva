@@ -47,6 +47,11 @@ export function VehicleProvider({ children }: PropsWithChildren) {
 }
 
 export function useVehicles() {
-  const value = useContext(VehicleContext);
-  return value;
+  const context = useContext(VehicleContext);
+
+  if (!context) {
+    throw new Error('useVehicles deve ser usado dentro de VehicleProvider.');
+  }
+
+  return context;
 }

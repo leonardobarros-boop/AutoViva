@@ -1,7 +1,13 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ComponentRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -31,10 +37,8 @@ export function VehicleFormScreen({ navigation, route }: Props) {
     Partial<Record<FieldKey, { y: number; height: number }>>
   >({});
   const focusedField = useRef<FieldKey | null>(null);
-  const keyboardVisible = useRef(false);
   const viewportHeight = useRef(0);
   const scrollY = useRef(0);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const [brand, setBrand] = useState(existing?.brand ?? '');
   const [model, setModel] = useState(existing?.model ?? '');
@@ -73,40 +77,21 @@ export function VehicleFormScreen({ navigation, route }: Props) {
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 
-    const showSubscription = Keyboard.addListener(showEvent, (event) => {
-      keyboardVisible.current = true;
-      setKeyboardHeight(event.endCoordinates.height);
-    });
+    const subscriptions = [
+      Keyboard.addListener(showEvent, () => {
+        requestAnimationFrame(scrollToFocusedField);
+      }),
+      // No iOS o teclado anima; repetir no fim garante a altura final.
+      Keyboard.addListener('keyboardDidShow', scrollToFocusedField),
+    ];
 
-    const hideSubscription = Keyboard.addListener(hideEvent, () => {
-      keyboardVisible.current = false;
-      setKeyboardHeight(0);
-    });
-
-    // iOS animates the keyboard, so scroll again once the animation has finished.
-    const didShowSubscription = Keyboard.addListener('keyboardDidShow', () => {
-      scrollToFocusedField();
-    });
-
-    return () => {
-      showSubscription.remove();
-      hideSubscription.remove();
-      didShowSubscription.remove();
-    };
+    return () => subscriptions.forEach((subscription) => subscription.remove());
   }, [scrollToFocusedField]);
-
-  useEffect(() => {
-    if (keyboardHeight > 0) {
-      const frame = requestAnimationFrame(scrollToFocusedField);
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [keyboardHeight, scrollToFocusedField]);
 
   const handleFieldFocus = (key: FieldKey) => {
     focusedField.current = key;
-    if (keyboardVisible.current) {
+    if (Keyboard.isVisible?.()) {
       scrollToFocusedField();
     }
   };
@@ -115,6 +100,11 @@ export function VehicleFormScreen({ navigation, route }: Props) {
     const { y, height } = event.nativeEvent.layout;
     fieldPositions.current[key] = { y, height };
   };
+
+  const fieldProps = (key: FieldKey) => ({
+    onFocus: () => handleFieldFocus(key),
+    onLayout: handleFieldLayout(key),
+  });
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -197,8 +187,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
           onChangeText={setBrand}
           placeholder="Ex.: Toyota"
           error={errors.brand}
-          onFocus={() => handleFieldFocus('brand')}
-          onLayout={handleFieldLayout('brand')}
+          {...fieldProps('brand')}
         />
 
         <FormField
@@ -207,8 +196,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
           onChangeText={setModel}
           placeholder="Ex.: Corolla"
           error={errors.model}
-          onFocus={() => handleFieldFocus('model')}
-          onLayout={handleFieldLayout('model')}
+          {...fieldProps('model')}
         />
 
         <FormField
@@ -218,8 +206,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
           placeholder="Ex.: 2022"
           error={errors.year}
           keyboardType="numeric"
-          onFocus={() => handleFieldFocus('year')}
-          onLayout={handleFieldLayout('year')}
+          {...fieldProps('year')}
         />
 
         <FormField
@@ -229,8 +216,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
           placeholder="Ex.: 18900"
           error={errors.price}
           keyboardType="numeric"
-          onFocus={() => handleFieldFocus('price')}
-          onLayout={handleFieldLayout('price')}
+          {...fieldProps('price')}
         />
 
         <FormField
@@ -239,8 +225,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
           onChangeText={setMileage}
           placeholder="Ex.: 25000"
           keyboardType="numeric"
-          onFocus={() => handleFieldFocus('mileage')}
-          onLayout={handleFieldLayout('mileage')}
+          {...fieldProps('mileage')}
         />
 
         <FormField
@@ -248,8 +233,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
           value={fuel}
           onChangeText={setFuel}
           placeholder="Ex.: Híbrido"
-          onFocus={() => handleFieldFocus('fuel')}
-          onLayout={handleFieldLayout('fuel')}
+          {...fieldProps('fuel')}
         />
 
         <Pressable style={styles.button} onPress={save}>

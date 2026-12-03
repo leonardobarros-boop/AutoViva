@@ -23,7 +23,7 @@ export function SearchBar({ value, onChangeText }: SearchBarProps) {
 const styles = StyleSheet.create({
   box: {
     backgroundColor: colors.surface,
-    borderRadius:14,
+    borderRadius: 14,
     borderColor: colors.border,
     borderWidth: 1,
     marginBottom: spacing.md,
