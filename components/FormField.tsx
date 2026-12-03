@@ -1,4 +1,11 @@
-import { KeyboardTypeOptions, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardTypeOptions,
+  LayoutChangeEvent,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { colors, spacing, typography } from '../theme';
 
 type FormFieldProps = {
@@ -8,6 +15,8 @@ type FormFieldProps = {
   placeholder: string;
   error?: string;
   keyboardType?: KeyboardTypeOptions;
+  onFocus?: () => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
 export function FormField({
@@ -17,9 +26,11 @@ export function FormField({
   placeholder,
   error,
   keyboardType,
+  onFocus,
+  onLayout,
 }: FormFieldProps) {
   return (
-    <View style={styles.group}>
+    <View style={styles.group} onLayout={onLayout}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         value={value}
@@ -27,6 +38,7 @@ export function FormField({
         placeholder={placeholder}
         placeholderTextColor={colors.muted}
         keyboardType={keyboardType}
+        onFocus={onFocus}
         style={[styles.input, error ? styles.bad : undefined]}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
