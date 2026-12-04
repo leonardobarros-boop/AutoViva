@@ -30,22 +30,6 @@ export function HomeScreen({ navigation }: Props) {
         </Pressable>
       </View>
 
-      {/* Indicadores / Estatísticas */}
-      <View style={styles.stats}>
-        <View>
-          <Text style={styles.number}>{vehicles.length}</Text>
-          <Text style={styles.label}>viaturas</Text>
-        </View>
-        <View style={styles.line} />
-        <View>
-          <Text style={styles.number}>{highlighted}</Text>
-          <Text style={styles.label}>destaques</Text>
-        </View>
-      </View>
-
-      <Text style={styles.note}>
-        Os dados são apenas de demonstração e desaparecem ao fechar a aplicação.
-      </Text>
     </View>
   );
 }
